@@ -11,7 +11,11 @@
    row is looked up again.
 
    Idempotent: datastore_version_update is create-or-update, so re-running repoints
-   the same row rather than creating a duplicate. */
+   the same row rather than creating a duplicate.
+
+   datastore_version_update refuses a datastore that does not exist yet, so the first
+   rollout of a brand-new datastore (e.g. mariadb) creates it here, with no default
+   version. trovePromoteDatastoreVersion gives it one once the candidate is tested. */
 
 def call(String cloudEnv, String datastore, String manager, String versionNumber) {
     def OSCredID
@@ -51,6 +55,13 @@ def call(String cloudEnv, String datastore, String manager, String versionNumber
        TEMPLATES=\$(python -c 'import trove, os.path; print(os.path.join(os.path.dirname(trove.__file__), "templates"))')
 
        echo "\033[35;1m========== Registering ${datastore} ${versionNumber} (container ${manager}:${versionNumber}) in ${cloudEnv} ==========\033[0m"
+
+       # Only datastore_update creates a datastore. An empty default version would
+       # clear the default of an existing one, so only run it when it is missing.
+       if ! openstack datastore list -f value -c Name | grep -qx "${datastore}"; then
+           echo "==> trove-manage --config-file /etc/trove/${cloudEnv}.conf datastore_update ${datastore} ''"
+           trove-manage --config-file /etc/trove/${cloudEnv}.conf datastore_update ${datastore} ''
+       fi
 
        # Empty image id + --image-tags trove: resolve the guest image by tag, so this
        # row tracks whatever image-build-trove last promoted.

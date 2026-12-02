@@ -21,6 +21,10 @@
    no version would be refused. If the outgoing head was the default, the default is
    moved to the new head. A default on any other row (another family) is left alone.
 
+   A brand-new datastore has no default at all. When the candidate is its only row
+   (no head, no other family) it becomes the default, so the first rollout of a new
+   datastore leaves it usable. A new family on an existing datastore never does this.
+
    Needs a troveclient new enough to have `datastore version set --version-name`. */
 
 def call(String cloudEnv, String datastore, String family, String candidateVersionName) {
@@ -82,6 +86,10 @@ def call(String cloudEnv, String datastore, String family, String candidateVersi
        if [ -n "\$HEAD_ID" ] && { [ "\$DEFAULT" = "${family}" ] || [ "\$DEFAULT" = "\$HEAD_ID" ]; }; then
            MOVE_DEFAULT=yes
        fi
+       # Brand-new datastore: no default, and the candidate is the only row it has.
+       if [ -z "\$DEFAULT" ] && [ -z "\$HEAD_ID" ] && [ "\$(echo "\$LIST" | wc -l)" -eq 1 ]; then
+           MOVE_DEFAULT=yes
+       fi
 
        if [ -n "\$HEAD_ID" ]; then
            if [ -z "\$HEAD_VER" ] || [ "\$HEAD_VER" = "${family}" ]; then
@@ -108,7 +116,7 @@ def call(String cloudEnv, String datastore, String family, String candidateVersi
            echo "==> trove-manage --config-file /etc/trove/${cloudEnv}.conf datastore_update ${datastore} ${family}"
            trove-manage --config-file /etc/trove/${cloudEnv}.conf datastore_update ${datastore} ${family}
        else
-           echo "Default version of ${datastore} was not the '${family}' head (got '\$DEFAULT'); leaving it alone"
+           echo "Default version of ${datastore} is not the '${family}' head (got '\$DEFAULT'); leaving it alone"
        fi
 
        echo "Datastore versions for ${datastore} in ${cloudEnv} now:"
