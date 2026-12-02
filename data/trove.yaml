@@ -34,7 +34,7 @@
     manager: postgresql
     family: '16'
     # renovate: datasource=docker depName=postgres versioning=docker
-    version_number: '16.14'
+    version_number: '16.16'
     jobs:
       - 'trove-datastore-version-{name}'
 - job-template:
