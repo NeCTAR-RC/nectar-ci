@@ -20,15 +20,6 @@
 # version_number is the value to bump when a new patch ships -- eventually by renovate,
 # hardcoded for now.
 - project:
-    name: mysql-8.0
-    datastore: mysql
-    manager: mysql
-    family: '8.0'
-    # renovate: datasource=docker depName=mysql versioning=docker
-    version_number: '8.0.46'
-    jobs:
-      - 'trove-datastore-version-{name}'
-- project:
     name: mysql-8.4
     datastore: mysql
     manager: mysql
@@ -93,9 +84,6 @@
                       trovePromoteDatastoreVersion 'testing', '{datastore}', '{family}', '{version_number}'
                   }}
               }}
-              // Production rollout is disabled until the container-model upgrade
-              // has been done. Uncomment both stages to enable.
-              /*
               stage('Register in Production Cloud') {{
                   agent {{ label 'internal' }}
                   steps {{
@@ -108,7 +96,6 @@
                       trovePromoteDatastoreVersion 'production', '{datastore}', '{family}', '{version_number}'
                   }}
               }}
-              */
           }}
           post {{
               failure {{
@@ -116,6 +103,7 @@
                       /* Only bites if the candidate is still un-promoted, i.e. the
                          tests failed. Once promoted it is named '{family}' and this
                          is a no-op. */
+                      troveDeactivateDatastoreVersion 'production', '{datastore}', '{version_number}'
                       troveDeactivateDatastoreVersion 'testing', '{datastore}', '{version_number}'
                       troveDeactivateDatastoreVersion 'development', '{datastore}', '{version_number}'
                   }}
