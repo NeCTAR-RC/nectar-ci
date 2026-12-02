@@ -16,6 +16,11 @@
    mutation here -- nothing is deleted (Trove refuses to delete a version referenced
    by any instance, backup or configuration).
 
+   The datastore's default version is a UUID too, so it does NOT follow the rename:
+   left alone it would point at the retired, disabled row, and a create that names
+   no version would be refused. If the outgoing head was the default, the default is
+   moved to the new head. A default on any other row (another family) is left alone.
+
    Needs a troveclient new enough to have `datastore version set --version-name`. */
 
 def call(String cloudEnv, String datastore, String family, String candidateVersionName) {
@@ -69,6 +74,15 @@ def call(String cloudEnv, String datastore, String family, String candidateVersi
            exit 0
        fi
 
+       # Read the default BEFORE retiring the head. `datastore show` prints the
+       # default's name (some client versions its id), and fails outright when the
+       # default is not an active row -- in which case it was not this head.
+       DEFAULT=\$(openstack datastore show ${datastore} -f value -c default_version 2>/dev/null || true)
+       MOVE_DEFAULT=no
+       if [ -n "\$HEAD_ID" ] && { [ "\$DEFAULT" = "${family}" ] || [ "\$DEFAULT" = "\$HEAD_ID" ]; }; then
+           MOVE_DEFAULT=yes
+       fi
+
        if [ -n "\$HEAD_ID" ]; then
            if [ -z "\$HEAD_VER" ] || [ "\$HEAD_VER" = "${family}" ]; then
                echo "ERROR: current '${family}' head has no distinct version number (got '\$HEAD_VER')."
@@ -89,6 +103,13 @@ def call(String cloudEnv, String datastore, String family, String candidateVersi
 
        echo "Promoting \$CAND_ID: '${candidateVersionName}' -> '${family}'"
        openstack datastore version set \$CAND_ID --version-name ${family}
+
+       if [ "\$MOVE_DEFAULT" = yes ]; then
+           echo "==> trove-manage --config-file /etc/trove/${cloudEnv}.conf datastore_update ${datastore} ${family}"
+           trove-manage --config-file /etc/trove/${cloudEnv}.conf datastore_update ${datastore} ${family}
+       else
+           echo "Default version of ${datastore} was not the '${family}' head (got '\$DEFAULT'); leaving it alone"
+       fi
 
        echo "Datastore versions for ${datastore} in ${cloudEnv} now:"
        openstack datastore version list ${datastore}
