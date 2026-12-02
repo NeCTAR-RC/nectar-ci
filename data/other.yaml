@@ -17,6 +17,11 @@
           container_trigger_on:
             - ref-updated-event
 - project:
+    name: freshdesk-docs
+    jobs:
+      - '{name}-pre-commit-all':
+          organisation: 'internal'
+- project:
     name: bumblebee-dev
     jobs:
       - '{name}-dummy':
