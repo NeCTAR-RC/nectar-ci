@@ -200,6 +200,14 @@
             WHITELIST={whitelist}
       - shell: !include-raw-escape: scripts/tempest-check-whitelist.sh
 - builder:
+    name: trove-datastore-check
+    builders:
+      - inject:
+          properties-content: |
+            DATASTORE={datastore}
+            DATASTORE_VERSION={version}
+      - shell: !include-raw-escape: scripts/trove-datastore-check.sh
+- builder:
     name: tempest-check-whitelist-noparam
     builders:
       - inject:

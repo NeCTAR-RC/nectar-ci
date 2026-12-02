@@ -19,6 +19,10 @@
 #
 # version_number is the value to bump when a new patch ships -- eventually by renovate,
 # hardcoded for now.
+#
+# Each family also gets a trove-datastore-check job: an on-demand, more thorough
+# tempest run (actions, access, backup, replication) against the live family head.
+# The rollout job above only runs the quick basic tests on the candidate.
 - project:
     name: mysql-8.4
     datastore: mysql
@@ -28,6 +32,7 @@
     version_number: '8.4.13'
     jobs:
       - 'trove-datastore-version-{name}'
+      - 'trove-datastore-check-{name}'
 - project:
     name: postgresql-16
     datastore: postgresql
@@ -37,6 +42,7 @@
     version_number: '16.16'
     jobs:
       - 'trove-datastore-version-{name}'
+      - 'trove-datastore-check-{name}'
 - project:
     name: postgresql-17
     datastore: postgresql
@@ -46,6 +52,7 @@
     version_number: '17.12'
     jobs:
       - 'trove-datastore-version-{name}'
+      - 'trove-datastore-check-{name}'
 - project:
     name: mariadb-11.8
     datastore: mariadb
@@ -55,6 +62,7 @@
     version_number: '11.8.10'
     jobs:
       - 'trove-datastore-version-{name}'
+      - 'trove-datastore-check-{name}'
 - job-template:
     name: 'trove-datastore-version-{name}'
     defaults: global
@@ -133,3 +141,43 @@
               }}
           }}
       }}
+- job-template:
+    name: 'trove-datastore-check-{name}'
+    defaults: global
+    node: tempest
+    concurrent: false
+    scm:
+      - git:
+          url: ssh://review.rc.nectar.org.au:29418/internal/nectar-testing.git
+          credentials-id: cd8b8dd3-b897-4ecb-985d-180d5b6f8498
+    builders:
+      - trove-datastore-check:
+          datastore: '{datastore}'
+          version: '{family}'
+    parameters:
+      - choice:
+          name: 'CLOUD'
+          choices:
+            - testing
+            - development
+            - production
+          description: "Cloud to run the {datastore} {family} checks on."
+      - string:
+          name: 'AVAILABILITY_ZONE'
+          default: 'ardctest-artm'
+          description: "Availability zone. Must belong to the chosen cloud."
+    properties:
+      - authorization:
+          'nobody':
+            - job-read
+            - job-discover
+      - build-discarder:
+          num-to-keep: 20
+      - build-blocker:
+          blocking-jobs:
+            - "tempest-cleanup-operator"
+          block-level: 'GLOBAL'
+    publishers:
+      - trigger:
+          project: 'tempest-cleanup-operator'
+          threshold: 'FAILURE'
