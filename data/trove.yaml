@@ -9,7 +9,8 @@
 # These jobs ship a new container patch for one family:
 #
 #   register  a candidate named for its patch ('8.4.10'), on the current guest image
-#   test      check-trove, upgrading an instance from the family head to the candidate
+#   test      check-trove-comprehensive on the candidate only (basic, actions, access,
+#             backup, replication), upgrading an instance from the family head to it
 #   promote   rename-swap: retire the head to its own patch name, candidate takes '8.4'
 #
 # Promotion is a rename because Trove cannot change a version's number in place, and
@@ -22,7 +23,10 @@
 #
 # Each family also gets a trove-datastore-check job: an on-demand, more thorough
 # tempest run (actions, access, backup, replication) against the live family head.
-# The rollout job above only runs the quick basic tests on the candidate.
+# The rollout job runs the same tests, but on its candidate patch before promotion.
+#
+# image-build-trove (data/images.yaml) runs them for every family against a new guest
+# image. It has its own list of families: add a new one there as well.
 - project:
     name: mysql-8.4
     datastore: mysql
@@ -71,6 +75,12 @@
           nobody:
             - job-read
             - job-discover
+    parameters:
+      - bool:
+          name: SKIP_UPGRADE_TEST
+          description: >-
+            Skip upgrading an instance from the current '{family}' head to the candidate. Tick this on the first rollout of a new family, when there is no head to upgrade from.
+          default: false
     project-type: pipeline
     sandbox: true
     dsl: |
@@ -101,7 +111,7 @@
               stage('Test in Test Cloud') {{
                   agent {{ label 'tempest' }}
                   steps {{
-                      testTroveImage 'testing', 'ardctest-artm', '{datastore}', '{version_number}', '{family}'
+                      testTroveImage 'testing', 'ardctest-artm', '{datastore}', '{version_number}', params.SKIP_UPGRADE_TEST ? '' : '{family}', 'check-trove-comprehensive'
                   }}
               }}
               stage('Promote in Test Cloud') {{

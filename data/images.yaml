@@ -348,16 +348,23 @@
       def imageId
       def imageName
       // One generic guest image serves every datastore (container model). We
-      // validate it against a single representative datastore via a throwaway
-      // "<version>-test" datastore version pinned to the new image, then promote
-      // by moving the 'trove' glance tag (newest tagged image wins). The active
-      // datastore versions (mysql 8.4, postgresql 16, ...) are registered
-      // out-of-band with --image-tags trove and pick up the promoted image.
-      def testDatastore = 'mysql'
-      def testManager = 'mysql'
-      def testVersion = '8.4'            // active version name; also upgrade-from in the test
-      def testVersionName = '8.4-test'   // throwaway test version name (won't collide with active)
-      def testVersionNumber = '8.4.10'   // version number -> DB container tag (mysql:8.4.10)
+      // validate it against every datastore family we offer: each gets a throwaway
+      // "<patch>-test" datastore version pinned to the new image, running the same
+      // DB container patch as the live family head (looked up at run time, so no
+      // patch numbers go stale here). Each is put through the comprehensive trove
+      // tests, including an upgrade from the live head (old image) to the test
+      // version (new image). We then promote by moving the 'trove' glance tag
+      // (newest tagged image wins). The live datastore versions are registered by
+      // the trove-datastore-version-* jobs with --image-tags trove and pick up the
+      // promoted image.
+      //
+      // Keep this list in step with the projects in data/trove.yaml.
+      def testTargets = [
+          [datastore: 'mysql', manager: 'mysql', family: '8.4'],
+          [datastore: 'postgresql', manager: 'postgresql', family: '16'],
+          [datastore: 'postgresql', manager: 'postgresql', family: '17'],
+          [datastore: 'mariadb', manager: 'mariadb', family: '11.8'],
+      ]
       pipeline {{
           agent none
           options {{
@@ -391,16 +398,25 @@
                       setImageProperties 'trove', 'testing'
                   }}
               }}
-              stage('Register test datastore') {{
+              stage('Register test datastores') {{
                   agent {{ label 'internal' }}
                   steps {{
-                      troveRegisterTestDatastore 'testing', testDatastore, testManager, testVersionName, testVersionNumber
+                      script {{
+                          for (t in testTargets) {{
+                              t.number = troveFamilyHeadVersion('testing', t.datastore, t.family)
+                              troveRegisterTestDatastore 'testing', t.datastore, t.manager, t.number + '-test', t.number
+                          }}
+                      }}
                   }}
               }}
               stage('Test Image in Test Cloud') {{
                   agent {{ label 'tempest' }}
                   steps {{
-                      testTroveImage 'testing', 'ardctest-artm', testDatastore, testVersionName, testVersion
+                      script {{
+                          for (t in testTargets) {{
+                              testTroveImage 'testing', 'ardctest-artm', t.datastore, t.number + '-test', t.family, 'check-trove-comprehensive'
+                          }}
+                      }}
                   }}
               }}
               stage('Promote in Test Cloud') {{
@@ -409,10 +425,14 @@
                       setImageTag 'trove', 'trove', 'testing'
                   }}
               }}
-              stage('Deactivate test datastore') {{
+              stage('Deactivate test datastores') {{
                   agent {{ label 'internal' }}
                   steps {{
-                      troveRevertDatastore 'testing', testDatastore, testVersionName, testVersionNumber
+                      script {{
+                          for (t in testTargets) {{
+                              troveRevertDatastore 'testing', t.datastore, t.number + '-test', t.number
+                          }}
+                      }}
                   }}
               }}
               stage('Deploy to Production Cloud') {{
@@ -428,9 +448,16 @@
               failure {{
                   node('internal') {{
                       deleteImage 'trove', 'production'
-                      troveRevertDatastore 'testing', 'mysql', '8.4-test', '8.4.10'
+                      script {{
+                          for (t in testTargets) {{
+                              /* Only the ones that got as far as being registered. */
+                              if (t.number) {{
+                                  troveRevertDatastore 'testing', t.datastore, t.number + '-test', t.number
+                              }}
+                          }}
                       }}
                   }}
+              }}
               cleanup {{
                   node('noble') {{
                       deleteDir() /* clean up our workspace */
