@@ -2,8 +2,8 @@
 # Build and push one trove db-backup datastore image from the backup/ dir of a
 # trove checkout. Loaded by the trove-backup-container-* pipelines via
 # libraryResource. Inputs come from the pipeline environment:
-#   DATASTORE          e.g. mysql, postgresql
-#   DATASTORE_VERSION  e.g. 8.0, 8.4, 16
+#   DATASTORE          e.g. mysql, postgresql, mariadb
+#   DATASTORE_VERSION  e.g. 8.4, 17, 11.8
 #   REGISTRY_USR / REGISTRY_PSW  registry-nectar credentials
 set -euo pipefail
 

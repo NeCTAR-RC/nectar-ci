@@ -767,6 +767,12 @@
       - '{name}-backup-container-{datastore}-{version}':
           datastore: 'postgresql'
           version: '16'
+      - '{name}-backup-container-{datastore}-{version}':
+          datastore: 'postgresql'
+          version: '17'
+      - '{name}-backup-container-{datastore}-{version}':
+          datastore: 'mariadb'
+          version: '11.8'
 - job-template:
     name: '{name}-backup-container-{datastore}-{version}'
     defaults: global

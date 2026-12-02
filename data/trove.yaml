@@ -37,6 +37,24 @@
     version_number: '16.16'
     jobs:
       - 'trove-datastore-version-{name}'
+- project:
+    name: postgresql-17
+    datastore: postgresql
+    manager: postgresql
+    family: '17'
+    # renovate: datasource=docker depName=postgres versioning=docker
+    version_number: '17.12'
+    jobs:
+      - 'trove-datastore-version-{name}'
+- project:
+    name: mariadb-11.8
+    datastore: mariadb
+    manager: mariadb
+    family: '11.8'
+    # renovate: datasource=docker depName=mariadb versioning=docker
+    version_number: '11.8.10'
+    jobs:
+      - 'trove-datastore-version-{name}'
 - job-template:
     name: 'trove-datastore-version-{name}'
     defaults: global
