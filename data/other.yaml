@@ -37,6 +37,16 @@
       - '{name}-dummy':
           organisation: 'internal'
 - project:
+    name: freshdesk-ticket-data
+    jobs:
+      - '{name}-pre-commit-all':
+          organisation: 'internal'
+- project:
+    name: freshdesk-ticket-sync
+    jobs:
+      - '{name}-pre-commit-all':
+          organisation: 'internal'
+- project:
     name: lab-kubernetes
     jobs:
       - '{name}-dummy':
