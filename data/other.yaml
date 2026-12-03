@@ -484,6 +484,7 @@
           organisation: 'NeCTAR-RC'
       - '{name}-container':
           organisation: 'NeCTAR-RC'
+          registry_credential: 0f453742-b4a8-447c-94de-58f6ceb9754b
 - project:
     name: nectar-binderhub
     jobs:
@@ -491,6 +492,7 @@
           organisation: 'NeCTAR-RC'
       - '{name}-container':
           organisation: 'NeCTAR-RC'
+          registry_credential: 0f453742-b4a8-447c-94de-58f6ceb9754b
 - project:
     name: nectar-jupyterhub-binderhub
     jobs:
@@ -498,6 +500,7 @@
           organisation: 'NeCTAR-RC'
       - '{name}-container':
           organisation: 'NeCTAR-RC'
+          registry_credential: 0f453742-b4a8-447c-94de-58f6ceb9754b
 - project:
     name: nectar-jupyterhub-rstudio
     jobs:
@@ -505,6 +508,7 @@
           organisation: 'NeCTAR-RC'
       - '{name}-container':
           organisation: 'NeCTAR-RC'
+          registry_credential: 0f453742-b4a8-447c-94de-58f6ceb9754b
 - project:
     name: repo2docker
     jobs:
