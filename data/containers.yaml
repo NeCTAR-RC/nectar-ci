@@ -39,10 +39,6 @@
     name: '{name}-kolla-container'
     jobs:
       - '{name}-kolla-container-{os_release}':
-          os_release: 'xena'
-      - '{name}-kolla-container-{os_release}':
-          os_release: 'yoga'
-      - '{name}-kolla-container-{os_release}':
           os_release: 'zed'
       - '{name}-kolla-container-{os_release}':
           os_release: '2023.1'
@@ -57,10 +53,6 @@
 - job-group:
     name: '{name}-kolla-container-upstream'
     jobs:
-      - '{name}-kolla-container-upstream-{os_release}':
-          os_release: 'xena'
-      - '{name}-kolla-container-upstream-{os_release}':
-          os_release: 'yoga'
       - '{name}-kolla-container-upstream-{os_release}':
           os_release: 'zed'
       - '{name}-kolla-container-upstream-{os_release}':
