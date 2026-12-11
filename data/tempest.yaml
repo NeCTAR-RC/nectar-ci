@@ -2020,13 +2020,13 @@
 
                   case 'all-production-sites':
                       matchingJobs = allNagiosJobs.findAll {{ job ->
-                          PRODUCTION_SITES.any {{ site -> job.name =~ /tempest-nagios-(site|services)-${{site}}-/ }}
+                          PRODUCTION_SITES.any {{ site -> job.name ==~ /tempest-nagios-(site|services)-${{site}}-[^-]+/ }}
                       }}
                       break
 
                   case 'all-testing-sites':
                       matchingJobs = allNagiosJobs.findAll {{ job ->
-                          TEST_SITES.any {{ site -> job.name =~ /tempest-nagios-(site|services)-${{site}}-/ }}
+                          TEST_SITES.any {{ site -> job.name ==~ /tempest-nagios-(site|services)-${{site}}-[^-]+/ }}
                       }}
                       break
 
@@ -2041,9 +2041,9 @@
                               error("Invalid site: ${{site}}. Must be one of: ${{allSites.join(', ')}}")
                           }}
 
-                          // Use regex for precise matching: tempest-nagios-site-{{site}}- or tempest-nagios-services-{{site}}-
+                          // Whole-name match with a hyphen-free suffix, so "tasmania" does not match "tasmania-02-*"
                           matchingJobs = allNagiosJobs.findAll {{ job ->
-                              job.name =~ /tempest-nagios-(site|services)-${{site}}-/
+                              job.name ==~ /tempest-nagios-(site|services)-${{site}}-[^-]+/
                           }}
                       }}
                       break
