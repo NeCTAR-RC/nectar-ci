@@ -1799,6 +1799,9 @@
             - "^.*tempest-compute-host-check"
             - "^.*tempest-compute-host-check-advanced"
             - "^tempest-(?!.*rctest).*check.*"
+            # These run as tempest-operator too, and keep backups and replication
+            # snapshots in Swift that a purge would delete from under them.
+            - "^trove-datastore-check-.*"
           block-level: 'GLOBAL'
 - job:
     name: tempest-image-check-run-all
