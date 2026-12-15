@@ -899,11 +899,6 @@
       - 'tempest-{name}-check':
           whitelist: 'trove'
 - project:
-    name: trove-mysql-8.0
-    jobs:
-      - 'tempest-{name}-check':
-          whitelist: 'trove'
-- project:
     name: heat-scenario
     jobs:
       - 'tempest-{name}-check':

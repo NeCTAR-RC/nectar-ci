@@ -1,7 +1,7 @@
 /* Run the check-trove tempest suite against the throwaway test datastore version.
    The suite includes test_upgrade, which creates an instance on
    previousVersionName and upgrades it to datastoreVersionName. In the tag model
-   the previous version is the active version (e.g. '8.0'): at this point the
+   the previous version is the active version (e.g. '8.4'): at this point the
    'trove' tag still resolves to the OLD image (we retag only in the later
    Promote stage), so the upgrade exercises OLD image -> NEW image. Pass an empty
    previousVersionName to skip the upgrade leg (e.g. the first bootstrap run when
