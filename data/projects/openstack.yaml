@@ -169,7 +169,7 @@
 - project:
     name: magnum-tempest-plugin
     jobs:
-      - '{name}-default-tox-{environment}':
+      - '{name}-noble-tox-{environment}':
           organisation: 'NeCTAR-RC'
           environment: 'pep8'
 - project:
