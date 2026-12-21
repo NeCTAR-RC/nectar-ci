@@ -99,7 +99,16 @@
     jobs:
       - '{name}-os-tox-python3':
           organisation: 'NeCTAR-RC'
-      - '{name}-kolla-container-upstream'
+      - '{name}-kolla-container-{os_release}':
+          organisation: 'NeCTAR-RC'
+          os_release: '2025.1'
+      - '{name}-kolla-container-upstream-{os_release}':
+          os_release:
+            - 'zed'
+            - '2023.1'
+            - '2023.2'
+            - '2024.1'
+            - '2026.1'
 - project:
     name: glance_store
     jobs:
