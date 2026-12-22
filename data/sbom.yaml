@@ -27,7 +27,7 @@
       - string:
           name: TRIVY_TIMEOUT
           default: ""
-          description: "Trivy scan timeout, such as 60m. Leave empty for Trivy's default of 30 minutes."
+          description: "Trivy scan timeout, such as 60m. Default unit is m (minutes). Leave empty for Trivy's default of 30 minutes."
     properties:
       # Each run downloads the image and makes a raw copy, which can need
       # tens of GB of disk.

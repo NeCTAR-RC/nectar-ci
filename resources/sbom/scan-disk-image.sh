@@ -25,10 +25,13 @@ exec 3>&1 1>&2
 
 TRIVY_IMAGE=${TRIVY_IMAGE:-aquasec/trivy:0.72.0}
 
-# TRIVY_TIMEOUT, such as 60m, sets how long trivy vm may run. When it is
-# unset, Trivy uses its default of 30 minutes.
+# TRIVY_TIMEOUT sets how long trivy vm may run. The default unit is m
+# (minutes) if none is given. Unset uses Trivy's default of 30 minutes.
 timeout_args=()
 if [ -n "${TRIVY_TIMEOUT:-}" ]; then
+    if [[ $TRIVY_TIMEOUT =~ ^[0-9]+$ ]]; then
+        TRIVY_TIMEOUT="${TRIVY_TIMEOUT}m"
+    fi
     timeout_args=(--timeout "$TRIVY_TIMEOUT")
 fi
 
